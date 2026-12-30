@@ -2051,17 +2051,17 @@ mod tests {
         assert!(again.tabs.focus_new_tab && again.tabs.site_tabs_behind && again == now);
     }
 
-    /// The switches for the tabs of the vault did nothing before: they must not hide any now.
+    /// The vault is off in this copy, whatever an older file says.
     #[test]
-    fn an_update_hides_no_tab_of_the_vault() {
+    fn an_older_file_turns_no_tab_of_the_vault_on() {
         let tabs = |version: u32| {
-            let saved = serde_json::json!({ "paymentsEnabled": false, "contactsEnabled": false, "documentsEnabled": false, "offerSavePasswords": false });
+            let saved = serde_json::json!({ "paymentsEnabled": version > 1, "contactsEnabled": version > 1, "documentsEnabled": version > 1, "offerSavePasswords": false });
             let autofill = read_config(serde_json::json!({ "version": version, "autofill": saved })).autofill;
             assert!(!autofill.offer_save_passwords, "the others keep their value");
             [autofill.payments_enabled, autofill.contacts_enabled, autofill.documents_enabled]
         };
-        assert_eq!(tabs(1), [true; 3]);
-        assert_eq!(tabs(2), [false; 3], "chosen in this version");
+        assert_eq!(tabs(1), [false; 3]);
+        assert_eq!(tabs(2), [true; 3], "chosen in this version");
     }
 
     /// Themes bring their own accent now. What people saw before stays as it was.

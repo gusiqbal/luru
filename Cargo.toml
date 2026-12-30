@@ -9,6 +9,8 @@ readme = "README.md"
 publish = false
 
 [features]
+# This copy never updates itself: every update path is behind `FROM_STORE`.
+default = ["store"]
 # The package of the Microsoft Store (packaging/windows/make_msix.ps1): the Store updates and
 # removes it, so the browser does neither.
 store = []

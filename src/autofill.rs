@@ -54,12 +54,12 @@ pub struct AutofillPrefs {
 impl Default for AutofillPrefs {
     fn default() -> Self {
         Self {
-            passwords_enabled: true,
-            offer_save_passwords: true,
-            payments_enabled: true,
-            contacts_enabled: true,
-            documents_enabled: true,
-            remember_forms: true,
+            passwords_enabled: false,
+            offer_save_passwords: false,
+            payments_enabled: false,
+            contacts_enabled: false,
+            documents_enabled: false,
+            remember_forms: false,
             fill_only_on_click: true,
             clipboard_clear_secs: DEFAULT_CLIPBOARD_CLEAR_SECS,
             never_save_origins: Vec::new(),
@@ -582,10 +582,9 @@ mod tests {
     #[test]
     fn defaults_match_security_posture() {
         let prefs = AutofillPrefs::default();
-        assert!(prefs.passwords_enabled);
-        assert!(prefs.offer_save_passwords);
-        assert!(prefs.payments_enabled && prefs.contacts_enabled && prefs.documents_enabled, "every tab is there");
-        assert!(prefs.remember_forms);
+        assert!(!prefs.passwords_enabled && !prefs.offer_save_passwords, "on macOS the key is a plain file");
+        assert!(!prefs.payments_enabled && !prefs.contacts_enabled && !prefs.documents_enabled);
+        assert!(!prefs.remember_forms);
         assert!(prefs.fill_only_on_click, "fill_only_on_click must default to true");
         assert_eq!(prefs.clipboard_clear_secs, 30);
         assert!(prefs.never_save_origins.is_empty());
@@ -597,11 +596,11 @@ mod tests {
         assert_eq!(parsed, AutofillPrefs::default());
 
         let json = serde_json::to_string(&parsed).expect("serialize");
-        assert!(json.contains("\"passwordsEnabled\":true"));
-        assert!(json.contains("\"offerSavePasswords\":true"));
-        assert!(json.contains("\"rememberForms\":true"));
-        assert!(json.contains("\"contactsEnabled\":true"));
-        assert!(json.contains("\"documentsEnabled\":true"));
+        assert!(json.contains("\"passwordsEnabled\":false"));
+        assert!(json.contains("\"offerSavePasswords\":false"));
+        assert!(json.contains("\"rememberForms\":false"));
+        assert!(json.contains("\"contactsEnabled\":false"));
+        assert!(json.contains("\"documentsEnabled\":false"));
         assert!(json.contains("\"fillOnlyOnClick\":true"));
         assert!(json.contains("\"clipboardClearSecs\":30"));
         assert!(json.contains("\"neverSaveOrigins\":[]"));

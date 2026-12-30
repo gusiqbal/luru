@@ -29,11 +29,11 @@ pub const CAPTURE: &str = include_str!("capture.js");
 #[serde(rename_all = "camelCase")]
 pub enum CaptureMode {
     /// Pages that someone stays on, when they changed.
-    #[default]
     Smart,
     /// Only the domains with a star.
     Watched,
     /// Only with the button.
+    #[default]
     Manual,
 }
 
@@ -67,12 +67,12 @@ pub struct TimeMachinePrefs {
 impl Default for TimeMachinePrefs {
     fn default() -> Self {
         Self {
-            mode: CaptureMode::Smart,
+            mode: CaptureMode::Manual,
             cooldown_minutes: 60,
             limit_mb: 250,
             never: PRIVATE_DOMAINS.iter().map(|d| (*d).to_string()).collect(),
             watched: Vec::new(),
-            sessions: true,
+            sessions: false,
         }
     }
 }
@@ -122,8 +122,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn nothing_is_saved_unless_asked_to() {
+        let prefs: TimeMachinePrefs = serde_json::from_str("{}").unwrap();
+        assert_eq!(prefs, TimeMachinePrefs::default());
+        assert_eq!(prefs.automatic("https://a.example/"), None);
+        assert!(!prefs.sessions);
+    }
+
+    #[test]
     fn when_a_page_is_saved_by_itself() {
-        let mut prefs = TimeMachinePrefs { watched: vec!["news.example".into()], never: vec!["bank.example".into()], ..Default::default() };
+        let mut prefs = TimeMachinePrefs { mode: CaptureMode::Smart, watched: vec!["news.example".into()], never: vec!["bank.example".into()], ..Default::default() };
         let auto = |prefs: &TimeMachinePrefs, url| prefs.automatic(url);
         assert_eq!(auto(&prefs, "https://a.example/"), Some((store::Kind::Auto, 3600)));
         assert_eq!(auto(&prefs, "https://www.news.example/x"), Some((store::Kind::Watched, 60)));

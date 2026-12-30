@@ -127,6 +127,13 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSMicrophoneUsageDescription</key>
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsArbitraryLoadsInWebContent</key>
+    <true/>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
   <string>Websites you allow can use the microphone.</string>
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>

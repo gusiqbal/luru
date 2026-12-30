@@ -183,7 +183,7 @@ fn opens(entry: &str, program: &str) -> bool {
 }
 
 /// The file that starts this copy again. An AppImage runs from a folder that is gone when it ends.
-#[cfg(not(feature = "store"))]
+#[cfg(not(all(target_os = "windows", feature = "store")))]
 fn program() -> std::io::Result<std::path::PathBuf> {
     let exe = std::env::current_exe()?;
     #[cfg(target_os = "linux")]
@@ -422,6 +422,7 @@ mod os {
         Some(base.home_dir().join("Library").join("LaunchAgents").join(format!("{}.plist", branding::APP_ID)))
     }
 
+    #[cfg(not(feature = "store"))]
     pub fn entry() -> Option<String> {
         fs::read_to_string(plist_file_path()?).ok()
     }
