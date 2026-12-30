@@ -1,13 +1,38 @@
 <p align="center">
-  <img src="assets/icons/gunwale-128.png" width="88" height="88" alt="Gunwale" />
+  <img src="assets/icons/gunwale-128.png" width="88" height="88" alt="Luru" />
 </p>
-<h1 align="center">Gunwale</h1>
+<h1 align="center">Luru</h1>
 <p align="center">
-  A calm, lightweight desktop browser built in Rust on your OS web engine.
+  A light browser for the Mac, written in Rust on the WebKit that macOS already has.
 </p>
-<p align="center">
-  1.0-b8 &bull; Keel (Open Sea) &middot; MIT &middot; <a href="https://github.com/Hansolox80/gunwale/releases">Releases</a> &middot; <a href="VERSIONING.md">Versioning</a> &middot; <a href="design.md">Design</a>
-</p>
+
+*Luru* is Javanese for "to find".
+
+This is a modified copy of [Gunwale](https://github.com/Hansolox80/gunwale) by The Gunwale Contributors, taken at commit `e14d2fe`. It is not connected to that project or endorsed by it. Both are under the [MIT License](LICENSE). Please report problems with Luru here, not to Gunwale.
+
+## What is different from Gunwale
+
+- **Sleeping tabs give their memory back on macOS.** Their pages stayed in memory until the next click or key.
+- **It never updates itself.** New versions come from this repository, by hand.
+- **Quiet defaults.** Saved passwords, payments, contacts and documents, and automatic copies of pages, are off until you turn them on.
+- **Plain `http` sites and addresses on the local network open**, which helps with testing websites.
+- **Its own name, icon and data folder.** Background requests, such as ad-block list downloads, still say "Gunwale".
+
+## Build
+
+You need a Mac with Rust and Xcode. The build runs without internet access once the libraries are downloaded.
+
+```bash
+./build-hardened.sh
+```
+
+The app is then in `dist/Luru.app`. Only macOS on Apple silicon has been tried. One test, about the uninstaller that this copy does not use, fails.
+
+---
+
+# The README of Gunwale
+
+Everything below is from the original project. Its downloads and links lead to Gunwale, not to Luru.
 
 Gunwale is an open-source desktop browser written in Rust (`tao` + `wry`, edition 2024). Instead of bundling Chromium, it uses the web engine already installed on your system (WebView2 on Windows, WebKitGTK 4.1 on Linux, WKWebView on macOS) behind a frameless interface made of plain embedded HTML, CSS, and JavaScript. The Windows release binary is about **7 MB** (`lto = "fat"`, stripped, no executable packer) with no Electron, Node.js, React, bundler, telemetry, or background update daemon.
 

@@ -411,7 +411,7 @@ mod tests {
         let blocked_urls = [
             "",
             "not a url",
-            "gunwale://settings",
+            "luru://settings",
             "about:blank",
             "file:///etc/hosts",
             "javascript:alert(1)",

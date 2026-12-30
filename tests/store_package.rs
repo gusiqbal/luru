@@ -3,8 +3,6 @@
 
 use std::path::Path;
 
-use gunwale::branding;
-
 const MANIFEST: &str = include_str!("../packaging/windows/AppxManifest.xml");
 
 #[test]
@@ -13,7 +11,7 @@ fn the_identity_is_the_one_of_partner_center() {
         r#"Name="AbstraktAgencia.Gunwale""#,
         r#"Publisher="CN=306DA842-4463-4E3F-B513-76E8239B2EFC""#,
         "<PublisherDisplayName>Abstrakt Agencia</PublisherDisplayName>",
-        &format!("<DisplayName>{}</DisplayName>", branding::APP_NAME),
+        "<DisplayName>Gunwale</DisplayName>",
         r#"<rescap:Capability Name="runFullTrust" />"#,
         r#"<uap3:Protocol Name="http" "#,
         r#"<uap3:Protocol Name="https" "#,

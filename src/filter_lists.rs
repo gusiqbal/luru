@@ -292,7 +292,7 @@ fn agent() -> ureq::Agent {
         .timeout_global(Some(Duration::from_secs(5 * 60)))
         .max_redirects(3)
         .http_status_as_error(false)
-        .user_agent(format!("{}-AdBlock/1.0", branding::APP_NAME))
+        .user_agent(format!("{}-AdBlock/1.0", branding::NAME_FOR_SITES))
         .build()
         .into()
 }

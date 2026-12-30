@@ -1,4 +1,4 @@
-//! Product identity for Gunwale.
+//! Product identity for Luru, a private copy of Gunwale (MIT, see LICENSE).
 //!
 //! Every user-visible or on-disk reference to the product identity comes from
 //! this module. The UI never hard-codes the name either: it receives it through
@@ -6,22 +6,25 @@
 //! the `{app}` placeholder.
 
 /// Human-readable product name shown in the window title and UI.
-pub const APP_NAME: &str = "Gunwale";
+pub const APP_NAME: &str = "Luru";
+
+/// The name in requests to other servers. One that only this copy has would tell who sends them.
+pub const NAME_FOR_SITES: &str = "Gunwale";
 
 /// Reverse-DNS application identifier (used for OS integration).
-pub const APP_ID: &str = "dev.gunwale.Browser";
+pub const APP_ID: &str = "local.luru.Browser";
 
-/// Scheme used for internal pages, e.g. `gunwale://settings`.
-pub const PROTOCOL_SCHEME: &str = "gunwale";
+/// Scheme used for internal pages, e.g. `luru://settings`.
+pub const PROTOCOL_SCHEME: &str = "luru";
 
 /// Directory name used under the OS config/data directories.
-pub const CONFIG_DIR_NAME: &str = "Gunwale";
+pub const CONFIG_DIR_NAME: &str = "Luru";
 
 /// Organisation segment used by `directories::ProjectDirs` (macOS / Windows).
-pub const ORGANIZATION: &str = "Gunwale Project";
+pub const ORGANIZATION: &str = "Luru";
 
 /// Qualifier segment used by `directories::ProjectDirs` (macOS bundle style).
-pub const QUALIFIER: &str = "dev";
+pub const QUALIFIER: &str = "local";
 
 /// Application version, taken from `Cargo.toml`.
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");

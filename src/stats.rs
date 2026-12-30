@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use url::Url;
 
-/// Time range selector for the `gunwale://stats` dashboard.
+/// Time range selector for the `luru://stats` dashboard.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum StatsRange {
     #[serde(rename = "today")]
@@ -162,7 +162,7 @@ pub struct NamedCount {
     pub count: u64,
 }
 
-/// Complete statistics payload returned to `gunwale://stats`.
+/// Complete statistics payload returned to `luru://stats`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StatsSnapshot {
@@ -663,7 +663,7 @@ mod tests {
         rec.record_https_upgrade();
         rec.record_page_visit("https://www.Rust-Lang.org/learn");
         rec.record_page_visit("https://rust-lang.org/tools");
-        rec.record_page_visit("gunwale://settings"); // ignored
+        rec.record_page_visit("luru://settings"); // ignored
         rec.record_search("Kagi");
         rec.record_tab_opened(4);
         rec.record_tab_opened(7);

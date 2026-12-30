@@ -401,7 +401,7 @@ fn build_agent(from: &str) -> ureq::Agent {
 }
 
 fn default_user_agent() -> String {
-    format!("{}/{}", crate::branding::APP_NAME, crate::branding::APP_VERSION)
+    format!("{}/{}", crate::branding::NAME_FOR_SITES, crate::branding::APP_VERSION)
 }
 
 fn apply_common_headers<B>(

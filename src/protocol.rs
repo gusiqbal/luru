@@ -1,6 +1,6 @@
 //! Internal `scheme://` protocol: serves the embedded UI (top bar and internal
 //! pages) straight from the binary, and converts between the URL users see
-//! (`gunwale://settings`) and the URL each engine actually loads.
+//! (`luru://settings`) and the URL each engine actually loads.
 //!
 //! WebView2 (Windows) exposes custom schemes as `https://<scheme>.<host>/`, so
 //! on Windows the load URL differs from the display URL. Everything else in the
@@ -117,7 +117,7 @@ impl InternalPage {
         Self::ALL.into_iter().find(|p| p.host().eq_ignore_ascii_case(host))
     }
 
-    /// `gunwale://settings` style URL shown to the user.
+    /// `luru://settings` style URL shown to the user.
     pub fn display_url(self) -> String {
         format!("{PROTOCOL_SCHEME}://{}", self.host())
     }
@@ -155,8 +155,8 @@ const UNKNOWN_HOST_ENDING: &str = ".invalid";
 /// a host that can't be. No page has this name.
 const NO_PAGE: &str = "unknown";
 
-/// An address of ours in either form, as `(host, path-with-query)`: `gunwale://host/path`, and
-/// `https://gunwale.host/path`, which WebView2 loads.
+/// An address of ours in either form, as `(host, path-with-query)`: `luru://host/path`, and
+/// `https://luru.host/path`, which WebView2 loads.
 ///
 /// The parser is the one of the standard that the engines follow, so an address means the same here
 /// and there: with tabs in it, `\` for `/`, a port that is the usual one or `%73` for `s`. What points

@@ -249,7 +249,7 @@ mod asset_minify {
                 let svg = fs::read_to_string(manifest.join(rel)).unwrap_or_else(|e| panic!("failed to read {rel}: {e}"));
                 let svg = svg.trim().strip_prefix("<svg xmlns=\"http://www.w3.org/2000/svg\"").and_then(|s| s.strip_suffix("</svg>"));
                 let body = svg.unwrap_or_else(|| panic!("{rel} is not a plain SVG file"));
-                // The ship takes the colour of the text around it.
+                // The mark takes the colour of the text around it.
                 format!("<symbol id=\"{id}\"{}</symbol>", body.replace("#eef1f6", "currentColor"))
             })
             .collect();

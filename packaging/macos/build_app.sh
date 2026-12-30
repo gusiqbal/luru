@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a macOS Gunwale.app bundle (plus zipped archive and optional .dmg).
+# Build a macOS Luru.app bundle (plus zipped archive and optional .dmg).
 #
 # Usage:
 #   packaging/macos/build_app.sh [--binary PATH] [--version VER] [--arch ARCH] [--out-dir DIR] [--dmg]
@@ -53,7 +53,7 @@ OUT_DIR="$(cd -- "${OUT_DIR}" && pwd)"
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
-APP_NAME="Gunwale"
+APP_NAME="Luru"
 APP_BUNDLE="${WORK_DIR}/${APP_NAME}.app"
 CONTENTS_DIR="${APP_BUNDLE}/Contents"
 MACOS_DIR="${CONTENTS_DIR}/MacOS"
@@ -61,36 +61,39 @@ RESOURCES_DIR="${CONTENTS_DIR}/Resources"
 
 mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
 
-install -m 0755 "${BINARY}" "${MACOS_DIR}/gunwale"
+install -m 0755 "${BINARY}" "${MACOS_DIR}/luru"
 install -m 0644 "${REPO_ROOT}/LICENSE" "${RESOURCES_DIR}/LICENSE"
 install -m 0644 "${REPO_ROOT}/THIRD-PARTY-NOTICES.md" "${RESOURCES_DIR}/THIRD-PARTY-NOTICES.md"
 
 # Generate .icns via iconutil + sips on macOS; fall back to PNG elsewhere
-ICON_ENTRY="gunwale.png"
-SRC_PNG="${REPO_ROOT}/assets/icons/gunwale-256.png"
-SRC_PNG_128="${REPO_ROOT}/assets/icons/gunwale-128.png"
-SRC_PNG_64="${REPO_ROOT}/assets/icons/logo-64.png"
-SRC_PNG_32="${REPO_ROOT}/assets/icons/logo-32.png"
+ICON_ENTRY="luru.png"
+SRC_PNG="${REPO_ROOT}/assets/icons/luru-1024.png"
 
 if command -v iconutil >/dev/null 2>&1 && command -v sips >/dev/null 2>&1; then
-  ICONSET_DIR="${WORK_DIR}/gunwale.iconset"
+  ICONSET_DIR="${WORK_DIR}/luru.iconset"
   mkdir -p "${ICONSET_DIR}"
 
-  sips -z 16 16     "${SRC_PNG}" --out "${ICONSET_DIR}/icon_16x16.png"      >/dev/null
-  cp "${SRC_PNG_32}"                   "${ICONSET_DIR}/icon_16x16@2x.png"
-  cp "${SRC_PNG_32}"                   "${ICONSET_DIR}/icon_32x32.png"
-  cp "${SRC_PNG_64}"                   "${ICONSET_DIR}/icon_32x32@2x.png"
-  cp "${SRC_PNG_128}"                  "${ICONSET_DIR}/icon_128x128.png"
-  cp "${SRC_PNG}"                      "${ICONSET_DIR}/icon_128x128@2x.png"
-  cp "${SRC_PNG}"                      "${ICONSET_DIR}/icon_256x256.png"
-  sips -z 512 512   "${SRC_PNG}" --out "${ICONSET_DIR}/icon_256x256@2x.png" >/dev/null
-  sips -z 512 512   "${SRC_PNG}" --out "${ICONSET_DIR}/icon_512x512.png"    >/dev/null
-  sips -z 1024 1024 "${SRC_PNG}" --out "${ICONSET_DIR}/icon_512x512@2x.png" >/dev/null
+  for size in 16 32 128 256 512; do
+    double=$((size * 2))
+    sips -z "${size}" "${size}" "${SRC_PNG}" --out "${ICONSET_DIR}/icon_${size}x${size}.png" >/dev/null
+    sips -z "${double}" "${double}" "${SRC_PNG}" --out "${ICONSET_DIR}/icon_${size}x${size}@2x.png" >/dev/null
+  done
 
-  iconutil -c icns "${ICONSET_DIR}" -o "${RESOURCES_DIR}/gunwale.icns"
-  ICON_ENTRY="gunwale.icns"
+  iconutil -c icns "${ICONSET_DIR}" -o "${RESOURCES_DIR}/luru.icns"
+  ICON_ENTRY="luru.icns"
 else
-  install -m 0644 "${SRC_PNG}" "${RESOURCES_DIR}/gunwale.png"
+  install -m 0644 "${SRC_PNG}" "${RESOURCES_DIR}/luru.png"
+fi
+
+# From macOS 26 on. It says its colours for dark icons too: macOS makes the .icns above black there.
+if xcrun --find actool >/dev/null 2>&1; then
+  mkdir -p "${WORK_DIR}/icon"
+  xcrun actool "${REPO_ROOT}/assets/icons/Luru.icon" --compile "${WORK_DIR}/icon" --app-icon Luru \
+    --platform macosx --minimum-deployment-target 11.0 \
+    --output-partial-info-plist "${WORK_DIR}/icon/partial.plist" >/dev/null
+  install -m 0644 "${WORK_DIR}/icon/Assets.car" "${RESOURCES_DIR}/Assets.car"
+else
+  echo "no actool (Xcode): with dark icons macOS will show this one in black" >&2
 fi
 
 cat > "${CONTENTS_DIR}/Info.plist" <<EOF
@@ -101,17 +104,19 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>Gunwale</string>
+  <string>Luru</string>
   <key>CFBundleExecutable</key>
-  <string>gunwale</string>
+  <string>luru</string>
   <key>CFBundleIconFile</key>
   <string>${ICON_ENTRY}</string>
+  <key>CFBundleIconName</key>
+  <string>Luru</string>
   <key>CFBundleIdentifier</key>
-  <string>dev.gunwale.Browser</string>
+  <string>local.luru.Browser</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Gunwale</string>
+  <string>Luru</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -122,11 +127,6 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
   <string>public.app-category.productivity</string>
   <key>LSMinimumSystemVersion</key>
   <string>12.0</string>
-  <key>NSCameraUsageDescription</key>
-  <string>Websites you allow can use the camera.</string>
-  <key>NSHighResolutionCapable</key>
-  <true/>
-  <key>NSMicrophoneUsageDescription</key>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsArbitraryLoadsInWebContent</key>
@@ -134,6 +134,11 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <key>NSAllowsLocalNetworking</key>
     <true/>
   </dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Websites you allow can use the camera.</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSMicrophoneUsageDescription</key>
   <string>Websites you allow can use the microphone.</string>
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
@@ -156,10 +161,10 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
       <key>CFBundleTypeRole</key>
       <string>Viewer</string>
       <key>CFBundleURLName</key>
-      <string>dev.gunwale.Browser</string>
+      <string>local.luru.Browser</string>
       <key>CFBundleURLSchemes</key>
       <array>
-        <string>gunwale</string>
+        <string>luru</string>
       </array>
     </dict>
   </array>
@@ -213,7 +218,7 @@ rm -rf "${OUT_DIR}/${APP_NAME}.app"
 cp -R "${APP_BUNDLE}" "${OUT_DIR}/${APP_NAME}.app"
 
 # Create zipped .app archive for GitHub Releases
-ZIP_FILE="${OUT_DIR}/Gunwale-v${VERSION}-macos-${ARCH}.zip"
+ZIP_FILE="${OUT_DIR}/Luru-v${VERSION}-macos-${ARCH}.zip"
 rm -f "${ZIP_FILE}"
 if command -v ditto >/dev/null 2>&1; then
   ditto -c -k --sequesterRsrc --keepParent "${APP_BUNDLE}" "${ZIP_FILE}"
@@ -228,7 +233,7 @@ if [[ "${CREATE_DMG}" -eq 1 ]]; then
     echo "Warning: hdiutil not available; skipping .dmg creation" >&2
   else
     DMG_STAGE="${WORK_DIR}/dmg-stage"
-    DMG_FILE="${OUT_DIR}/Gunwale-v${VERSION}-macos-${ARCH}.dmg"
+    DMG_FILE="${OUT_DIR}/Luru-v${VERSION}-macos-${ARCH}.dmg"
     mkdir -p "${DMG_STAGE}"
     cp -R "${APP_BUNDLE}" "${DMG_STAGE}/${APP_NAME}.app"
     ln -s /Applications "${DMG_STAGE}/Applications"
