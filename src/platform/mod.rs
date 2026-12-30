@@ -313,11 +313,11 @@ pub fn gesture_for(_: &str) -> Gesture {
 #[cfg(not(target_os = "windows"))]
 pub fn keep_event_window() {}
 
-/// Only on Windows a timer of the event loop could enter its handler twice.
-#[cfg(not(target_os = "windows"))]
+/// Only on Windows a timer of the event loop could enter its handler twice, and only macOS has a pool.
+#[cfg(target_os = "linux")]
 pub struct Handling(());
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(target_os = "linux")]
 impl Handling {
     pub fn start() -> Self {
         Self(())

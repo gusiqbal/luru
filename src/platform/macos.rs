@@ -36,8 +36,8 @@ use objc2_app_kit::{
 };
 use objc2_core_foundation::{CFRetained, CFRunLoop, CFRunLoopSource, kCFRunLoopCommonModes};
 use objc2_foundation::{
-    NSArray, NSData, NSDate, NSDictionary, NSError, NSNumber, NSPoint, NSPropertyListMutabilityOptions,
-    NSPropertyListSerialization, NSSet, NSString, NSURL, NSUserDefaults,
+    NSArray, NSAutoreleasePool, NSData, NSDate, NSDictionary, NSError, NSNumber, NSPoint,
+    NSPropertyListMutabilityOptions, NSPropertyListSerialization, NSSet, NSString, NSURL, NSUserDefaults,
 };
 use objc2_quartz_core::{CAGradientLayer, CATransaction};
 use objc2_web_kit::{
@@ -559,6 +559,20 @@ fn files_of_archive(archive: &NSData) -> Vec<(String, Vec<u8>)> {
 /// The tab closed or went to sleep.
 pub fn let_go(view: WebView) {
     drop(view);
+}
+
+/// Lives as long as the handler of the event loop works on one event, and then lets go of what AppKit
+/// and WebKit put in the pool for it. The pool around the handler waits for the next click or key: in a
+/// browser that nobody uses, the pages of sleeping tabs stayed in it with their processes.
+pub struct Handling {
+    _pool: Retained<NSAutoreleasePool>,
+}
+
+impl Handling {
+    pub fn start() -> Self {
+        // SAFETY: the handler runs on the main thread and drops this last, before the pool around it.
+        Self { _pool: unsafe { NSAutoreleasePool::new() } }
+    }
 }
 
 /// Ask for the first page of a view again.

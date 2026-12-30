@@ -356,6 +356,9 @@ fn main() {
         let _ = quit_proxy.send_event(UserEvent::Quit);
     });
 
+    // The first tabs open before any event: without this, nothing let go of them until the end.
+    #[cfg(target_os = "macos")]
+    let starting = platform::Handling::start();
     let mut profile = Profile::new(paths.clone(), event_loop.create_proxy());
     let site = request.app.as_deref().filter(|_| !request.private);
     let first_window = if request.private {
@@ -421,6 +424,8 @@ fn main() {
     let mut restart: Option<Helper> = None;
     let mut ending: Option<Ending> = None;
 
+    #[cfg(target_os = "macos")]
+    drop(starting);
     event_loop.run(move |event, target, control_flow| {
         let _handling = platform::Handling::start();
         let mut quit = false;

@@ -298,6 +298,8 @@ fn main() {
                     drawer(&window, &page, &mut check);
                     later_script(&page, &mut check);
                     drop(page);
+                    #[cfg(target_os = "macos")]
+                    closed_page(|hooks| page_of_a_tab(&engine, &host, &window, &mut context, options, hooks), &mut check);
                     ads(|hooks| page_of_a_tab(&engine, &host, &window, &mut context, options, hooks), &mut check);
                     #[cfg(windows)]
                     programs(|hooks| page_of_a_tab(&engine, &host, &window, &mut context, options, hooks), &mut check);
@@ -696,6 +698,34 @@ fn page_of_a_tab(
     engine.attach_tab(&page, hooks);
     wait_for(Duration::from_secs(10), || told.try_recv().is_ok());
     page
+}
+
+/// A tab that closes or sleeps gives back the memory of its page at once. WebKit ends the process of a
+/// page when nothing holds its view anymore, and AppKit holds it until the pool of the event is empty.
+/// The steps are events of a browser that nobody uses: the pool around them stays full.
+#[cfg(target_os = "macos")]
+fn closed_page(page_with: impl FnOnce(TabHooks) -> WebView, check: &mut dyn FnMut(&str, &str, &str) -> i32) {
+    use wry::WebViewExtMacOS;
+
+    let page = {
+        let _handling = platform::Handling::start();
+        page_with(failure_hooks(Told::default(), |_| {}))
+    };
+    let process: libc::pid_t = {
+        let _handling = platform::Handling::start();
+        drop(platform::watch_address(&page, Rc::new(|_| {})));
+        // SAFETY: a live view, on the main thread; the harness runs on systems that have the method.
+        unsafe { objc2::msg_send![&*page.webview(), _webProcessIdentifier] }
+    };
+    // SAFETY: signal 0 only asks whether the process is there.
+    let runs = || unsafe { libc::kill(process, 0) } == 0;
+    check("an open page has a process", if process > 0 && runs() { "yes" } else { "no" }, "yes");
+    {
+        let _handling = platform::Handling::start();
+        platform::let_go(page);
+    }
+    wait_for(Duration::from_secs(5), || !runs());
+    check("which ends as soon as its tab closes or sleeps", if runs() { "still there" } else { "ended" }, "ended");
 }
 
 /// The card of a tab says what its process takes and shows its page. The number was missing on all
