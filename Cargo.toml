@@ -56,7 +56,7 @@ javascriptcore = { package = "javascriptcore-rs", version = "2.1" }
 webkit2gtk = { version = "3.1", features = ["v2_40"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
 webview2-com = "0.39"
 windows = { version = "0.62", features = [
     "ApplicationModel",
